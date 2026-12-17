@@ -122,7 +122,7 @@ dialog h2{margin:0;font-size:1.15rem;letter-spacing:.04em}
   </dialog>
 
   <footer>
-    <p>每個網頁都不需要登入 Claude 就能開啟；有鎖的項目要輸入通關碼。</p>
+    <p>每個網頁都不需要登入 Claude 就能開啟。</p>
     <p>網頁總覽・2026 年 12 月更新</p>
   </footer>
 </div>
@@ -139,8 +139,8 @@ const DATA = [
       desc:'行政組排班、各組職務表、特殊行動與各項表單，一頁完成並可列印。' },
   ]},
   { id:'serve', title:'學員與服事', cat:'#E4EEEC', ink:'#2F534C', items:[
-    { title:'學員進程交通進度', lock:true, icon:'icons/tracker.png',
-      desc:'生活組與開展隊的學員進程、交通紀錄、行事曆與週課表。需要通關碼。' },
+    { title:'學員進程交通進度', url:'https://leannchen.github.io/student-tracker/', icon:'icons/tracker.png',
+      desc:'生活組與開展隊的學員進程與交通紀錄。' },
     { title:'行動交接手冊', url:'https://leannchen.github.io/handover-book/', icon:'icons/handover.png',
       desc:'各項行動的交接說明與紀錄，整理成一本可翻閱的手冊。' },
   ]},
@@ -182,7 +182,7 @@ q.addEventListener('input', () => {
   });
   empty.hidden = shown > 0;
 });
-{
+if (main.querySelector('.card.locked')) {
   const dlg = document.getElementById('gate'), pw = document.getElementById('gpw'), msg = document.getElementById('gmsg'),
         ok = document.getElementById('gok'), go = document.getElementById('ggo'), card = main.querySelector('.card.locked');
   const hex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));

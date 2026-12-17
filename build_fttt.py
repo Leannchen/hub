@@ -25,8 +25,8 @@ s = sub(r"\n    \{ title:'學員進程交通進度'.*?\},", '', s, regex=True)
 s = sub("title:'學員與服事'", "title:'服事交接'", s)
 s = sub(r'\n  <dialog id="gate">.*?</dialog>\n', '\n', s, regex=True)
 s = sub(r'\nconst GATE = \{[^\n]*\};', '', s, regex=True)
-s = sub(r"\n\{\n  const dlg = .*?\n\}\n(?=document\.getElementById\('chips'\))", '\n', s, regex=True)
-s = sub('；有鎖的項目要輸入通關碼。', '。', s)
+s = sub(r"\n(?:if \(main\.querySelector\('\.card\.locked'\)\) )?\{\n  const dlg = .*?\n\}\n(?=document\.getElementById\('chips'\))", '\n', s, regex=True)
+# (通關碼說明已從 hub 拿掉)
 s = sub('也能匯入學員進程的資料。', '也能匯入備份檔。', s)
 assert '學員進程' not in s and 'GATE' not in s
 
