@@ -14,7 +14,7 @@ def sub(old, new, text, regex=False):
 s = sub('<title>Leann 的網頁總覽</title>', '<title>FTTT 網頁總覽</title>', s)
 s = sub('訓練中心生活、學員服事與實用工具的網頁總覽。', '訓練中心生活、服事交接與實用工具的網頁總覽。', s)
 s = sub('<div class="avatar" aria-hidden="true">L</div>', '<img class="avatar logo" src="../icons/fttt-logo.png" alt="FTTT 全時間訓練標誌" width="112" height="112">', s)
-s = sub('\n.avatar{width:100px', '\n.avatar.logo{display:block;object-fit:contain;background:#fff;padding:6px}\n.avatar{width:100px', s)
+s = sub('\n.avatar{width:100px', '\n.avatar.logo{display:block;object-fit:contain;background:#fff;padding:0}\n.avatar{width:100px', s)
 s = sub('<meta name="theme-color"', '<link rel="icon" type="image/png" href="../icons/fttt-logo.png">\n<link rel="apple-touch-icon" href="../icons/fttt-logo.png">\n<meta name="theme-color"', s)
 s = sub('<h1>Leann 的網頁</h1>', '<h1>FTTT</h1>', s)
 s = sub('這裏彙整我目前公開的網頁與工具', '這裏彙整全時間訓練中心目前公開的網頁與工具', s)
