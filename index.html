@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leann 的網頁總覽</title>
 <meta name="claude:search" content="個人網頁總覽頁：把公開的網站與工具依主題分類成卡片，每張卡有圖示、名稱與一句說明，點了就開啟網站。上方有搜尋框與分類按鈕，淺米色底、圓角卡片，類似個人連結頁或 link in bio。">
-<meta name="description" content="訓練中心生活、服事交接與實用工具的網頁總覽。">
+<meta name="description" content="訓練中心生活、學員服事與實用工具的網頁總覽。">
 <meta name="theme-color" content="#F6F1E8">
 <style>
 :root{
@@ -66,6 +66,18 @@ h1 .en{display:block;margin-top:4px;font-family:"PingFang TC","Noto Sans TC",san
 .go{color:var(--cat-ink);font-size:1.15rem;line-height:1;opacity:.7}
 #empty{text-align:center;color:var(--muted);padding:24px 8px}
 footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center}
+.lock{width:14px;height:14px;margin-left:6px;vertical-align:-1px;color:var(--cat-ink);opacity:.75}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);padding:22px;width:min(360px,calc(100% - 32px));box-shadow:var(--shadow-hover)}
+dialog::backdrop{background:rgba(42,39,34,.35)}
+dialog h2{margin:0;font-size:1.15rem;letter-spacing:.04em}
+.gsub{margin:4px 0 14px;color:var(--muted);font-size:.88rem}
+#gpw{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+#gpw:focus{outline:var(--focus);outline-offset:2px}
+#gmsg{min-height:1.4em;margin:6px 0 4px;color:#A2412F;font-size:.85rem}
+.gbtns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.gbtns button,.gobtn{min-height:44px;padding:8px 16px;border-radius:12px;font:inherit;font-size:.95rem;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+#gok,.gobtn{background:var(--sage);border-color:var(--sage);color:#fff}
+.gbtns button:focus-visible,.gobtn:focus-visible{outline:var(--focus);outline-offset:2px}
 @media (min-width:720px){
   body{font-size:17px}.page{padding-top:44px}.avatar{width:112px;height:112px}
   .cards{grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 16px}
@@ -94,13 +106,28 @@ footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);color:v
   <main id="main"></main>
   <p id="empty" hidden>找不到符合的項目。</p>
 
+  <dialog id="gate">
+    <form id="gform">
+      <h2>輸入通關碼</h2>
+      <p class="gsub">學員進程交通進度只限本人使用。</p>
+      <input id="gpw" type="password" autocomplete="current-password" aria-label="通關碼" placeholder="通關碼">
+      <p id="gmsg" role="alert"></p>
+      <div class="gbtns">
+        <button type="button" id="gcancel">取消</button>
+        <button type="submit" id="gok">確定</button>
+        <a id="ggo" class="gobtn" target="_blank" rel="noopener" hidden>打開學員進程 ›</a>
+      </div>
+    </form>
+  </dialog>
+
   <footer>
-    <p>每個網頁都不需要登入 Claude 就能開啟。</p>
+    <p>每個網頁都不需要登入 Claude 就能開啟；有鎖的項目要輸入通關碼。</p>
     <p>網頁總覽・2026 年 12 月更新</p>
   </footer>
 </div>
 
 <script>
+const GATE = {"salt": "984ab5eeeee090fc4f1ade0a25ae7fff", "it": 200000, "ver": "293107ba0eef7c07b7e627f927ff5c444cf1848050701336019233fb7274389d", "enc": "40b7fb9a6d40ee9e76fbe7b5abe2a7287ae82d85ef1a462c5caa2878ecad15ca05c91386a6f682344ddeabbc"};
 const DATA = [
   { id:'life', title:'訓練中心生活', cat:'#E7EEE4', ink:'#3F4F3A', items:[
     { title:'全時間訓練中心花園', url:'https://ftttgarden.github.io/', icon:'icons/garden.png',
@@ -110,7 +137,9 @@ const DATA = [
     { title:'管家職分・排表助手', url:'https://ftttstewardship.github.io/', icon:'icons/steward.png',
       desc:'行政組排班、各組職務表、特殊行動與各項表單，一頁完成並可列印。' },
   ]},
-  { id:'serve', title:'服事交接', cat:'#E4EEEC', ink:'#2F534C', items:[
+  { id:'serve', title:'學員與服事', cat:'#E4EEEC', ink:'#2F534C', items:[
+    { title:'學員進程交通進度', lock:true, icon:'icons/tracker.png',
+      desc:'生活組與開展隊的學員進程、交通紀錄、行事曆與週課表。需要通關碼。' },
     { title:'行動交接手冊', url:'https://leannchen.github.io/handover-book/', icon:'icons/handover.png',
       desc:'各項行動的交接說明與紀錄，整理成一本可翻閱的手冊。' },
   ]},
@@ -120,6 +149,7 @@ const DATA = [
   ]},
 ];
 
+const LOCK = '<svg class="lock" viewBox="0 0 16 16" aria-label="需要通關碼"><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/><path d="M5.3 7V5.2a2.7 2.7 0 0 1 5.4 0V7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const main = document.getElementById('main'), q = document.getElementById('q'), empty = document.getElementById('empty');
 
@@ -132,9 +162,9 @@ main.innerHTML = DATA.map(c => `
       <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8.2 10 4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </summary>
     <div class="cards">${c.items.map(it => `
-      <a class="card" href="${esc(it.url)}" target="_blank" rel="noopener" data-text="${esc((it.title+' '+it.desc+' '+c.title).toLowerCase())}">
+      <a class="card${it.lock?' locked':''}" href="${esc(it.url||'#unlock')}" target="_blank" rel="noopener" data-text="${esc((it.title+' '+it.desc+' '+c.title).toLowerCase())}">
         <img src="${esc(it.icon)}" alt="" width="52" height="52" loading="lazy">
-        <div class="card-body"><div class="card-title">${esc(it.title)}</div><p>${esc(it.desc)}</p></div>
+        <div class="card-body"><div class="card-title">${esc(it.title)}${it.lock?LOCK:''}</div><p>${esc(it.desc)}</p></div>
         <span class="go" aria-hidden="true">›</span>
       </a>`).join('')}
     </div>
@@ -149,6 +179,33 @@ q.addEventListener('input', () => {
   });
   empty.hidden = shown > 0;
 });
+{
+  const dlg = document.getElementById('gate'), pw = document.getElementById('gpw'), msg = document.getElementById('gmsg'),
+        ok = document.getElementById('gok'), go = document.getElementById('ggo'), card = main.querySelector('.card.locked');
+  const hex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+  const toHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  const setOpen = url => { card.href = url; card.classList.remove('locked'); };
+  let saved = null; try { saved = localStorage.getItem('hub-tracker-url'); } catch (e) {}
+  if (saved && saved.startsWith('https://leannchen.github.io/')) setOpen(saved);
+  card.addEventListener('click', e => {
+    if (!card.classList.contains('locked')) return;
+    e.preventDefault(); pw.value = ''; msg.textContent = ''; go.hidden = true; ok.hidden = false;
+    dlg.showModal(); pw.focus();
+  });
+  document.getElementById('gcancel').addEventListener('click', () => dlg.close());
+  document.getElementById('gform').addEventListener('submit', async e => {
+    e.preventDefault(); msg.textContent = '確認中…';
+    try {
+      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.value.trim().toLowerCase()), 'PBKDF2', false, ['deriveBits']);
+      const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: hex(GATE.salt), iterations: GATE.it }, key, 768));
+      if (toHex(bits.slice(0, 32)) !== GATE.ver) { msg.textContent = '通關碼不對，請再試一次。'; pw.select(); return; }
+      const enc = hex(GATE.enc), url = new TextDecoder().decode(enc.map((b, i) => b ^ bits[32 + i]));
+      setOpen(url); try { localStorage.setItem('hub-tracker-url', url); } catch (e) {}
+      msg.textContent = ''; ok.hidden = true; go.href = url; go.hidden = false; go.focus();
+    } catch (err) { msg.textContent = '這個瀏覽器無法驗證，請換 Safari 或 Chrome。'; }
+  });
+  go.addEventListener('click', () => dlg.close());
+}
 document.getElementById('chips').addEventListener('click', e => {
   const a = e.target.closest('a'); if (!a) return;
   const d = document.querySelector(a.getAttribute('href')); if (d) d.open = true;
