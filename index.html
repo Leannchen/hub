@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leann 的網頁總覽</title>
+<meta name="claude:search" content="個人網頁總覽頁：把公開的網站與工具依主題分類成卡片，每張卡有圖示、名稱與一句說明，點了就開啟網站。上方有搜尋框與分類按鈕，淺米色底、圓角卡片，類似個人連結頁或 link in bio。">
+<meta name="description" content="訓練中心生活、學員服事與實用工具的網頁總覽。">
+<meta name="theme-color" content="#F6F1E8">
+<style>
+:root{
+  --bg:#F6F1E8; --bg-soft:#EFE8DC; --paper:#FFFCF7; --ink:#2A2722; --muted:#6F6A62;
+  --line:#E3DCD0; --sage:#4F6548;
+  --shadow:0 1px 2px rgba(42,39,34,.04),0 8px 22px rgba(42,39,34,.06);
+  --shadow-hover:0 2px 6px rgba(42,39,34,.07),0 12px 28px rgba(42,39,34,.08);
+  --radius:20px; --icon:52px; --focus:2px solid #4F6548;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color-scheme:light}
+body{margin:0;min-height:100vh;color:var(--ink);font-size:16px;line-height:1.65;
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:radial-gradient(900px 480px at 50% -120px,#fff9f1 0%,transparent 72%),var(--bg)}
+.skip{position:absolute;left:12px;top:-40px;z-index:10;background:var(--paper);color:var(--ink);padding:8px 12px;border-radius:8px}
+.skip:focus{top:12px}
+.page{width:min(880px,calc(100% - 32px));margin:0 auto;padding:28px 0 64px}
+header{text-align:center;padding:8px 0 4px}
+.avatar{width:100px;height:100px;margin:0 auto;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(150deg,#6d8463,#43573d);color:#fbf6ea;
+  font-family:"Songti TC","Noto Serif TC",serif;font-size:2.4rem;font-weight:600;letter-spacing:.04em;
+  box-shadow:0 0 0 3px #fff,0 0 0 5px #ded6c8,0 12px 28px rgba(42,39,34,.10)}
+.eyebrow{margin:16px 0 0;font-size:.72rem;letter-spacing:.22em;color:var(--sage);font-weight:600}
+h1{margin:4px 0 0;font-family:"Songti TC","Noto Serif TC","PMingLiU",serif;font-size:1.85rem;font-weight:600;letter-spacing:.06em;line-height:1.25}
+h1 .en{display:block;margin-top:4px;font-family:"PingFang TC","Noto Sans TC",sans-serif;font-size:.88rem;font-weight:500;letter-spacing:.12em;color:var(--muted)}
+.rule{display:block;width:48px;height:1px;margin:14px auto 0;background:#c9bfb0;border:0}
+.tagline{margin:12px auto 0;max-width:30em;color:var(--muted);font-size:.95rem}
+.search{position:relative;margin:24px 0 16px}
+.search input{width:100%;appearance:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  border-radius:16px;padding:14px 16px 14px 44px;font:inherit;box-shadow:var(--shadow)}
+.search input::placeholder{color:#9A948A}
+.search input:focus{outline:var(--focus);outline-offset:3px;border-color:var(--sage)}
+.search svg{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:2px 0 26px}
+.chips a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:7px 14px;border-radius:999px;
+  background:var(--paper);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.88rem}
+.chips a:hover{border-color:#cfc7ba;background:#fff}
+.chips i{width:9px;height:9px;border-radius:50%;background:var(--dot)}
+.category{margin:0 0 14px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:color-mix(in srgb,var(--cat) 70%,#fff);scroll-margin-top:16px}
+.category[hidden],.card[hidden]{display:none!important}
+.category>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:48px;padding:13px 18px 11px;font-weight:650;letter-spacing:.08em;color:var(--cat-ink);user-select:none}
+.category>summary::-webkit-details-marker{display:none}
+.chev{width:12px;height:12px;transition:transform .18s ease}
+.category:not([open]) .chev{transform:rotate(-90deg)}
+.cards{display:grid;grid-template-columns:1fr;gap:8px;padding:0 10px 12px}
+.card{display:flex;align-items:center;gap:14px;min-height:76px;padding:12px 14px;background:var(--paper);
+  border:1px solid var(--line);border-radius:16px;text-decoration:none;color:inherit;box-shadow:var(--shadow);
+  transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.card:hover{transform:translateY(-1px);border-color:#d2cbbf;box-shadow:var(--shadow-hover)}
+.card:active{transform:none}
+.card:focus-visible,.chips a:focus-visible,.category>summary:focus-visible{outline:var(--focus);outline-offset:3px}
+.card img{width:var(--icon);height:var(--icon);flex:0 0 var(--icon);border-radius:14px;object-fit:cover;background:var(--bg-soft);box-shadow:0 0 0 1px rgba(42,39,34,.06)}
+.card-body{flex:1 1 auto;min-width:0}
+.card-title{font-size:1.04rem;font-weight:650;line-height:1.35}
+.card-body p{margin:3px 0 0;color:var(--muted);font-size:.86rem;line-height:1.5}
+.go{color:var(--cat-ink);font-size:1.15rem;line-height:1;opacity:.7}
+#empty{text-align:center;color:var(--muted);padding:24px 8px}
+footer{margin-top:32px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;text-align:center}
+@media (min-width:720px){
+  body{font-size:17px}.page{padding-top:44px}.avatar{width:112px;height:112px}
+  .cards{grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 16px}
+  .card-body p{font-size:.84rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<div class="page">
+  <header>
+    <div class="avatar" aria-hidden="true">L</div>
+    <p class="eyebrow">網頁總覽</p>
+    <h1>Leann 的網頁</h1>
+    <hr class="rule">
+    <p class="tagline">這裏彙整我目前公開的網頁與工具，依主題分類，方便分享與查閱。</p>
+  </header>
+
+  <div class="search">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11.4 11.4 15.2 15.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="搜尋網頁名稱或說明" aria-label="搜尋網頁名稱或說明" autocomplete="off" enterkeyhint="search">
+  </div>
+
+  <nav class="chips" id="chips" aria-label="分類"></nav>
+  <main id="main"></main>
+  <p id="empty" hidden>找不到符合的項目。</p>
+
+  <footer>
+    <p>每個網頁都不需要登入 Claude 就能開啟。</p>
+    <p>網頁總覽・2026 年 12 月更新</p>
+  </footer>
+</div>
+
+<script>
+const DATA = [
+  { id:'life', title:'訓練中心生活', cat:'#E7EEE4', ink:'#3F4F3A', items:[
+    { title:'全時間訓練中心花園', url:'https://ftttgarden.github.io/', icon:'icons/garden.png',
+      desc:'花園互動地圖：依區域看每一種花木的名字、學名與經文。' },
+    { title:'點心部帳本', url:'https://ftttdessert.github.io/', icon:'icons/snack.png',
+      desc:'學員用學號登入，查看自己的點心紀錄與應付金額；服事者登記、負責人管理。' },
+    { title:'管家職分・排表助手', url:'https://ftttstewardship.github.io/', icon:'icons/steward.png',
+      desc:'行政組排班、各組職務表、特殊行動與各項表單，一頁完成並可列印。' },
+  ]},
+  { id:'serve', title:'學員與服事', cat:'#E4EEEC', ink:'#2F534C', items:[
+    { title:'學員進程交通進度', url:'https://leannchen.github.io/student-tracker/', icon:'icons/tracker.png',
+      desc:'生活組與開展隊的學員進程、交通紀錄、行事曆與週課表；可加到手機主畫面。' },
+    { title:'行動交接手冊', url:'https://leannchen.github.io/handover-book/', icon:'icons/handover.png',
+      desc:'各項行動的交接說明與紀錄，整理成一本可翻閱的手冊。' },
+  ]},
+  { id:'tools', title:'實用工具', cat:'#E6EAF2', ink:'#3A4660', items:[
+    { title:'格式化＆轉檔', url:'https://leannchen.github.io/format-tool/', icon:'icons/format.png',
+      desc:'PDF、Word、Excel、圖片統一紙張與邊界，可改字、排小冊子、檔案互轉、縮短網址。' },
+  ]},
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const main = document.getElementById('main'), q = document.getElementById('q'), empty = document.getElementById('empty');
+
+document.getElementById('chips').innerHTML = DATA.map(c =>
+  `<a href="#cat-${c.id}" style="--dot:${c.ink}"><i></i>${esc(c.title)}</a>`).join('');
+
+main.innerHTML = DATA.map(c => `
+  <details class="category" id="cat-${c.id}" open style="--cat:${c.cat};--cat-ink:${c.ink}">
+    <summary><span>${esc(c.title)}</span>
+      <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8.2 10 4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </summary>
+    <div class="cards">${c.items.map(it => `
+      <a class="card" href="${esc(it.url)}" target="_blank" rel="noopener" data-text="${esc((it.title+' '+it.desc+' '+c.title).toLowerCase())}">
+        <img src="${esc(it.icon)}" alt="" width="52" height="52" loading="lazy">
+        <div class="card-body"><div class="card-title">${esc(it.title)}</div><p>${esc(it.desc)}</p></div>
+        <span class="go" aria-hidden="true">›</span>
+      </a>`).join('')}
+    </div>
+  </details>`).join('');
+
+q.addEventListener('input', () => {
+  const v = q.value.trim().toLowerCase(); let shown = 0;
+  main.querySelectorAll('.category').forEach(cat => {
+    let n = 0;
+    cat.querySelectorAll('.card').forEach(card => { const ok = !v || card.dataset.text.includes(v); card.hidden = !ok; if (ok) n++; });
+    cat.hidden = !n; if (n && v) cat.open = true; shown += n;
+  });
+  empty.hidden = shown > 0;
+});
+document.getElementById('chips').addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  const d = document.querySelector(a.getAttribute('href')); if (d) d.open = true;
+});
+</script>
+</body>
+</html>
