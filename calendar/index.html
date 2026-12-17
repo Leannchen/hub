@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>行事曆</title>
+<meta name="description" content="全時間訓練中心行事曆：月曆與接下來的行程，可自行新增、備份與還原。">
+<meta name="theme-color" content="#F6F1E8">
+<link rel="icon" type="image/png" href="../icons/calendar.png">
+<link rel="apple-touch-icon" href="../icons/calendar-180.png">
+<style>
+:root{--bg:#F6F1E8;--soft:#EFE8DC;--paper:#FFFCF7;--ink:#2A2722;--muted:#6F6A62;--line:#E3DCD0;--sage:#4F6548;--accent:#b0503a;
+  --shadow:0 1px 2px rgba(42,39,34,.04),0 8px 22px rgba(42,39,34,.06);--focus:2px solid #4F6548}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);color-scheme:light}
+body{margin:0;color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:radial-gradient(900px 480px at 50% -120px,#fff9f1 0%,transparent 72%),var(--bg);overflow-x:clip}
+.page{width:min(980px,calc(100% - 24px));margin:0 auto;padding:20px 0 56px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--sage);text-decoration:none;font-size:.92rem}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
+h1{margin:0;font-family:"Songti TC","Noto Serif TC",serif;font-size:1.9rem;font-weight:600;letter-spacing:.06em;line-height:1.1}
+.nav{display:flex;align-items:center;gap:6px}
+.nav b{min-width:7.2em;text-align:center;font-size:1.1rem;letter-spacing:.04em}
+button,.btn{white-space:nowrap;font:inherit;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover{background:#fff;border-color:#cfc7ba}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:var(--focus);outline-offset:2px}
+.nav button{min-width:44px;padding:8px 10px}
+.pri{background:var(--sage);border-color:var(--sage);color:#fff}
+.pri:hover{background:#3F5139;border-color:#3F5139}
+.cal{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow div{padding:8px 0;text-align:center;font-size:.8rem;color:var(--muted);background:var(--soft);font-weight:600}
+.dow div:first-child,.dow div:last-child{color:var(--accent)}
+.day{min-height:96px;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:4px 3px 6px;cursor:pointer;background:none;text-align:left;display:block;border-radius:0;width:100%;font-size:inherit}
+.day:nth-child(7n+1){border-left:0}
+.day:hover{background:#fbf7ef}
+.day.out{background:#f8f4ec;color:#b3ab9f}
+.day.out .chip{opacity:.55}
+.day.sel{box-shadow:inset 0 0 0 2px var(--sage)}
+.num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:.85rem;font-weight:600;margin:0 0 2px 2px}
+.today .num{background:var(--accent);color:#fff}
+.chip{display:block;margin:2px 0 0;padding:1px 5px;border-radius:6px;font-size:.74rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:color-mix(in srgb,var(--ec,#4F6548) 14%,#fff);color:color-mix(in srgb,var(--ec,#4F6548) 80%,#000);border-left:3px solid var(--ec,#4F6548)}
+.chip.imp{font-weight:700}
+.more{font-size:.72rem;color:var(--muted);padding-left:4px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 8px;font-size:1.05rem;letter-spacing:.06em;color:var(--sage);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ev{white-space:normal;display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:10px 2px;min-height:0}
+.ev:first-of-type{border-top:0}
+.ev:hover{background:#fbf7ef}
+.bar{width:5px;align-self:stretch;border-radius:3px;background:var(--ec,#4F6548);flex:none}
+.ev .t{font-weight:650}
+.ev .m{color:var(--muted);font-size:.86rem}
+.ev .d{flex:none;width:4.6em;font-size:.86rem;color:var(--muted);padding-top:1px}
+.ev .left{margin-left:auto;flex:none;font-size:.8rem;color:var(--accent);font-weight:600;padding-top:2px}
+.empty{color:var(--muted);font-size:.92rem;padding:6px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.note{color:var(--muted);font-size:.82rem;margin:10px 0 0}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--paper);color:var(--ink);padding:20px;width:min(440px,calc(100% - 24px));box-shadow:0 12px 28px rgba(42,39,34,.15)}
+dialog::backdrop{background:rgba(42,39,34,.35)}
+dialog h2{margin:0 0 12px;font-size:1.15rem}
+label.f{display:block;margin:0 0 10px;font-size:.88rem;color:var(--muted)}
+label.f input,label.f textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+label.f input:focus,label.f textarea:focus{outline:var(--focus);outline-offset:1px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:.95rem}
+.chk input{width:20px;height:20px;accent-color:var(--sage)}
+.cpick{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.cpick label{position:relative}
+.cpick input{position:absolute;opacity:0;inset:0}
+.cpick span{display:block;width:32px;height:32px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.cpick input:checked+span{box-shadow:0 0 0 2px var(--ink)}
+.cpick input:focus-visible+span{outline:var(--focus);outline-offset:2px}
+.dbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:6px}
+.dbtns .del{margin-right:auto;color:#A2412F}
+#msg{min-height:1.3em;color:#A2412F;font-size:.85rem;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:.92rem;z-index:20}
+@media (max-width:600px){
+  .day{min-height:64px;padding:2px 1px 4px}
+  .num{width:22px;height:22px;font-size:.78rem}
+  .chip{font-size:0;height:6px;padding:0;margin:3px 1px 0;border-left:0;border-radius:3px;background:var(--ec,#4F6548)}
+  .chip.imp{height:7px}
+  .more{font-size:.68rem;padding-left:2px}
+  h1{font-size:1.6rem}
+  header{gap:8px}
+  .nav{width:100%;flex-wrap:wrap}
+  .nav b{flex:1;min-width:0;font-size:1rem}
+  #add{flex-basis:100%}
+}
+@media (min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <a class="back" href="../">‹ 網頁總覽</a>
+  <header>
+    <h1>行事曆</h1>
+    <div class="nav">
+      <button id="prev" aria-label="上個月">‹</button>
+      <b id="mtitle"></b>
+      <button id="next" aria-label="下個月">›</button>
+      <button id="today">今天</button>
+      <button id="add" class="pri">＋ 新增</button>
+    </div>
+  </header>
+
+  <div class="cal">
+    <div class="dow"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="cols">
+    <section class="panel"><h2 id="dayTitle"></h2><div id="dayList"></div></section>
+    <section class="panel"><h2>接下來 60 天</h2><div id="upList"></div></section>
+  </div>
+
+  <section class="panel" style="margin-top:14px">
+    <h2>備份與還原</h2>
+    <div class="tools">
+      <button id="bk">下載備份</button>
+      <button id="rs">還原或匯入…</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p class="note">你新增或修改的行程只存在這支手機（這個瀏覽器）裏。換手機前先「下載備份」，到新手機「還原」。也可以匯入學員進程的備份檔，把裏面的行事曆帶進來。</p>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <form id="form">
+    <h2 id="dlgT">新增行程</h2>
+    <label class="f">名稱<input id="fT" required maxlength="60"></label>
+    <div class="row2">
+      <label class="f">日期<input id="fD" type="date" required></label>
+      <label class="f">結束日（可空白）<input id="fE" type="date"></label>
+    </div>
+    <div class="row2">
+      <label class="f">時間<input id="fTime" type="time"></label>
+      <label class="f">地點<input id="fP" maxlength="40"></label>
+    </div>
+    <label class="f">備註<textarea id="fN" rows="2" maxlength="300"></textarea></label>
+    <label class="chk"><input id="fI" type="checkbox"> 重要（粗體顯示）</label>
+    <div class="cpick" id="cpick" role="radiogroup" aria-label="顏色"></div>
+    <p id="msg" role="alert"></p>
+    <div class="dbtns">
+      <button type="button" class="del" id="fDel">刪除</button>
+      <button type="button" id="fCancel">取消</button>
+      <button type="submit" class="pri">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+{
+const COLS={'':['預設','#4F6548'],red:['磚紅','#b0503a'],orange:['橘','#c4722b'],gold:['金','#a3812a'],green:['綠','#5b8a4c'],teal:['青','#3a8783'],blue:['藍','#4a6fa5'],purple:['紫','#7c5a9b'],pink:['粉','#b65a7c'],gray:['灰','#7a7068']};
+const LK='leann-calendar-v1';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=()=>ymd(new Date());
+const md=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()+'（'+'日一二三四五六'[d.getDay()]+'）'};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ec=e=>(COLS[e.col]||COLS[''])[1];
+
+let seed=[], own={}, hide=[];
+let st={m:today().slice(0,7), sel:today(), edit:null};
+try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o){own=o.own||{};hide=o.hide||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem(LK,JSON.stringify({own,hide}))}catch(e){toast('這個瀏覽器無法儲存，請改用 Safari 或 Chrome。')}};
+
+const clean=e=>({id:String(e.id||uid()),title:String(e.title||'').slice(0,60),date:String(e.date||''),end:e.end&&e.end>e.date?String(e.end):'',
+  time:String(e.time||''),place:String(e.place||''),note:String(e.note||''),imp:!!e.imp,col:COLS[e.col]?e.col:''});
+const valid=e=>/^\d{4}-\d\d-\d\d$/.test(e.date)&&e.title;
+function all(){
+  const m={};seed.forEach(e=>{m[e.id]=e});Object.values(own).forEach(e=>{m[e.id]=e});
+  hide.forEach(id=>delete m[id]);
+  return Object.values(m).filter(valid).sort((a,b)=>a.date.localeCompare(b.date)||(b.imp-a.imp)||a.title.localeCompare(b.title));
+}
+const on=(e,d)=>e.date<=d&&(e.end||e.date)>=d;
+
+function render(){
+  const evs=all();
+  const [y,mo]=st.m.split('-').map(Number);
+  $('mtitle').textContent=y+' 年 '+mo+' 月';
+  const first=new Date(y,mo-1,1), start=new Date(first); start.setDate(1-first.getDay());
+  const weeks=Math.ceil((first.getDay()+new Date(y,mo,0).getDate())/7);
+  const t=today(); let h='';
+  for(let i=0;i<weeks*7;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i); const k=ymd(d);
+    const list=evs.filter(e=>on(e,k)), max=3;
+    const cls=['day',d.getMonth()!==mo-1?'out':'',k===t?'today':'',k===st.sel?'sel':''].join(' ');
+    h+=`<button type="button" class="${cls}" data-d="${k}" aria-label="${md(k)}，${list.length} 個行程"><span class="num">${d.getDate()}</span>`+
+      list.slice(0,max).map(e=>`<span class="chip${e.imp?' imp':''}" style="--ec:${ec(e)}">${esc(e.title)}</span>`).join('')+
+      (list.length>max?`<span class="more">+${list.length-max}</span>`:'')+`</button>`;
+  }
+  $('grid').innerHTML=h;
+  const dl=evs.filter(e=>on(e,st.sel));
+  $('dayTitle').innerHTML=`<span>${esc(md(st.sel))}</span><button type="button" id="addDay">＋ 這天新增</button>`;
+  $('dayList').innerHTML=dl.length?dl.map(row).join(''):'<p class="empty">這天沒有行程。</p>';
+  const lim=new Date(); lim.setDate(lim.getDate()+60); const L=ymd(lim);
+  const up=evs.filter(e=>(e.end||e.date)>=t&&e.date<=L);
+  $('upList').innerHTML=up.length?up.map(e=>row(e,true)).join(''):'<p class="empty">60 天內沒有行程。</p>';
+}
+function row(e,showLeft){
+  const span=e.end?md(e.date)+'～'+md(e.end):md(e.date);
+  const meta=[span,e.time,e.place].filter(Boolean).join('・');
+  let left='';
+  if(showLeft){const n=Math.round((parse(e.date)-parse(today()))/864e5);left=n>0?`<span class="left">${n} 天後</span>`:`<span class="left">進行中</span>`}
+  return `<button type="button" class="ev" data-id="${esc(e.id)}" style="--ec:${ec(e)}"><span class="bar"></span><span><span class="t">${esc(e.title)}</span><br><span class="m">${esc(meta)}</span>${e.note?`<br><span class="m">${esc(e.note)}</span>`:''}</span>${left}</button>`;
+}
+
+const cp=$('cpick');
+cp.innerHTML=Object.entries(COLS).map(([k,[n,c]])=>`<label title="${n}"><input type="radio" name="col" value="${k}" aria-label="${n}"><span style="--c:${c}"></span></label>`).join('');
+function openForm(e,date){
+  st.edit=e?e.id:null;
+  $('dlgT').textContent=e?'修改行程':'新增行程';
+  $('fT').value=e?.title||'';$('fD').value=e?.date||date||st.sel;$('fE').value=e?.end||'';
+  $('fTime').value=e?.time||'';$('fP').value=e?.place||'';$('fN').value=e?.note||'';$('fI').checked=!!e?.imp;
+  (cp.querySelector(`input[value="${e?.col||''}"]`)||cp.querySelector('input')).checked=true;
+  $('fDel').hidden=!e;$('msg').textContent='';
+  $('dlg').showModal();$('fT').focus();
+}
+$('form').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const e=clean({id:st.edit||uid(),title:$('fT').value.trim(),date:$('fD').value,end:$('fE').value,time:$('fTime').value,place:$('fP').value.trim(),
+    note:$('fN').value.trim(),imp:$('fI').checked,col:(cp.querySelector('input:checked')||{}).value||''});
+  if(!valid(e)){$('msg').textContent='請填名稱和日期。';return}
+  own[e.id]=e;hide=hide.filter(x=>x!==e.id);save();
+  st.sel=e.date;st.m=e.date.slice(0,7);$('dlg').close();render();toast('已儲存');
+});
+$('fDel').addEventListener('click',()=>{
+  const id=st.edit;if(!id)return;
+  if($('fDel').dataset.sure!=='1'){$('fDel').dataset.sure='1';$('fDel').textContent='再按一次確定刪除';return}
+  delete own[id];if(seed.some(s=>s.id===id))hide.push(id);save();$('dlg').close();render();toast('已刪除');
+});
+$('dlg').addEventListener('close',()=>{$('fDel').dataset.sure='';$('fDel').textContent='刪除'});
+$('fCancel').addEventListener('click',()=>$('dlg').close());
+
+const shift=n=>{const[y,m]=st.m.split('-').map(Number);const d=new Date(y,m-1+n,1);st.m=ymd(d).slice(0,7);render()};
+$('prev').addEventListener('click',()=>shift(-1));
+$('next').addEventListener('click',()=>shift(1));
+$('today').addEventListener('click',()=>{st.m=today().slice(0,7);st.sel=today();render()});
+$('add').addEventListener('click',()=>openForm(null));
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;st.sel=b.dataset.d;if(st.sel.slice(0,7)!==st.m)st.m=st.sel.slice(0,7);render()});
+document.addEventListener('click',e=>{
+  if(e.target.closest('#addDay'))openForm(null,st.sel);
+  const r=e.target.closest('.ev');if(r){const x=all().find(v=>v.id===r.dataset.id);if(x)openForm(x)}
+});
+document.addEventListener('keydown',e=>{if($('dlg').open||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')shift(-1);if(e.key==='ArrowRight')shift(1)});
+
+function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+
+$('bk').addEventListener('click',()=>{
+  const o={app:'leann-calendar',v:1,events:all()};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
+  a.download='行事曆備份_'+today()+'.json';document.body.append(a);a.click();a.remove();toast('已下載備份');
+});
+$('rs').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',async()=>{
+  const f=$('file').files[0];if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());
+    const list=Array.isArray(o)?o:Array.isArray(o.events)?o.events:o.events&&typeof o.events==='object'?Object.entries(o.events).map(([id,v])=>({...v,id})):null;
+    if(!list)throw 0;
+    let n=0;list.map(clean).filter(valid).forEach(e=>{own[e.id]=e;hide=hide.filter(x=>x!==e.id);n++});
+    save();render();toast('已匯入 '+n+' 個行程');
+  }catch(e){toast('這個檔案讀不出行程，請選行事曆或學員進程的備份檔。')}
+  $('file').value='';
+});
+
+render();
+fetch('events.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{seed=(Array.isArray(a)?a:[]).map(clean).filter(valid);render()}).catch(()=>{});
+}
+</script>
+</body>
+</html>
