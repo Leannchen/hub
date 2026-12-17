@@ -27,7 +27,7 @@ s = sub(r'\n  <dialog id="gate">.*?</dialog>\n', '\n', s, regex=True)
 s = sub(r'\nconst GATE = \{[^\n]*\};', '', s, regex=True)
 s = sub(r"\n\{\n  const dlg = .*?\n\}\n(?=document\.getElementById\('chips'\))", '\n', s, regex=True)
 s = sub('；有鎖的項目要輸入通關碼。', '。', s)
-s = sub('也能匯入學員進程的行事曆。', '也能匯入行事曆備份檔。', s)
+s = sub('也能匯入學員進程的資料。', '也能匯入備份檔。', s)
 assert '學員進程' not in s and 'GATE' not in s
 
 # 圖示在上一層資料夾
@@ -40,9 +40,13 @@ open(os.path.join(here, 'fttt', 'index.html'), 'w', encoding='utf-8').write(s)
 c = open(os.path.join(here, 'calendar', 'index.html'), encoding='utf-8').read()
 c = sub("const LK='leann-calendar-v1';", "const LK='fttt-calendar-v1';", c)
 c = sub("app:'leann-calendar'", "app:'fttt-calendar'", c)
+c = sub("const SYNC_FROM='../fttt/calendar/timetables.json'", "const SYNC_FROM=''", c)  # FTTT 自己就是來源
+c = sub('也可以匯入學員進程的備份檔，把裏面的行事曆和週課表帶進來。', '', c)
 c = c.replace('href="../icons/', 'href="../../icons/')
-c = sub('也可以匯入學員進程的備份檔，把裏面的行事曆帶進來。', '', c)
 c = sub("請選行事曆或學員進程的備份檔。", "請選行事曆的備份檔。", c)
+tj = os.path.join(here, 'fttt', 'calendar', 'timetables.json')
+if not os.path.exists(tj):  # FTTT 公布的週課表放這裏；Leann 的網頁畢業前會自動同步
+    open(tj, 'w', encoding='utf-8').write('{}\n')
 assert '學員進程' not in c
 os.makedirs(os.path.join(here, 'fttt', 'calendar'), exist_ok=True)
 open(os.path.join(here, 'fttt', 'calendar', 'index.html'), 'w', encoding='utf-8').write(c)

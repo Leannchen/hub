@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>行事曆</title>
-<meta name="description" content="全時間訓練中心行事曆：月曆與接下來的行程，可自行新增、備份與還原。">
+<title>行事曆＆週課表</title>
+<meta name="description" content="全時間訓練中心行事曆與一、二年級週課表：月曆、接下來的行程與每週課程表，可自行新增、備份與還原。">
 <meta name="theme-color" content="#F6F1E8">
 <link rel="icon" type="image/png" href="../icons/calendar.png">
 <link rel="apple-touch-icon" href="../icons/calendar-180.png">
@@ -12,6 +12,7 @@
 :root{--bg:#F6F1E8;--soft:#EFE8DC;--paper:#FFFCF7;--ink:#2A2722;--muted:#6F6A62;--line:#E3DCD0;--sage:#4F6548;--accent:#b0503a;
   --shadow:0 1px 2px rgba(42,39,34,.04),0 8px 22px rgba(42,39,34,.06);--focus:2px solid #4F6548}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{background:var(--bg);color-scheme:light}
 body{margin:0;color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
   background:radial-gradient(900px 480px at 50% -120px,#fff9f1 0%,transparent 72%),var(--bg);overflow-x:clip}
@@ -76,6 +77,44 @@ label.f input:focus,label.f textarea:focus{outline:var(--focus);outline-offset:1
 .dbtns .del{margin-right:auto;color:#A2412F}
 #msg{min-height:1.3em;color:#A2412F;font-size:.85rem;margin:0}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:.92rem;z-index:20}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
+.seg button{border:0;background:none;min-height:40px;padding:6px 16px;border-radius:11px;color:var(--muted);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(42,39,34,.12)}
+.seg.sm button{min-height:38px;padding:4px 12px;font-size:.9rem}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.ttbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.ttnote{margin:0;color:var(--muted);font-size:.9rem}
+.ttopts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+select{font:inherit;font-size:16px;color:var(--ink);padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;display:block;width:100%;margin-top:4px}
+.scroll{overflow-x:auto}
+.ttpanel{padding:12px}
+.tttitle{text-align:center;font-family:"Songti TC","Noto Serif TC",serif;font-weight:600;font-size:1.2rem;letter-spacing:.06em;margin:2px 0 8px}
+.tttitle:empty{display:none}
+.tt{display:grid;grid-template-columns:6.5em repeat(7,minmax(104px,1fr));grid-auto-rows:minmax(38px,auto);gap:1px;background:var(--ink);border:2px solid var(--ink);min-width:860px;font-family:"Songti TC","Noto Serif TC",serif;font-size:14px;line-height:1.35}
+.tt>div{background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px 6px}
+.tt .h{font-size:15px;gap:2px;padding:8px 4px}.tt .h small{font-size:13px;color:var(--muted)}
+.tt .corner{align-items:stretch;justify-content:space-between;font-size:13px}.tt .corner span:first-child{text-align:end}.tt .corner span:last-child{text-align:start}
+.tt .tm{font-weight:600}
+.tt .c{cursor:pointer;gap:4px}.tt .c:hover{background:#fbf7ef}
+.tt .c.imp{background:color-mix(in srgb,var(--ec,#b0503a) 13%,var(--paper));color:var(--ec,#b0503a);font-weight:600}
+.tt .c.cc{background:color-mix(in srgb,var(--ec) 15%,var(--paper));color:color-mix(in srgb,var(--ec) 85%,#000);font-weight:600}
+.tt .c span{display:block}.tt .c small{display:block;font-size:12.5px;opacity:.85}
+.tt .today{box-shadow:inset 0 -3px 0 var(--accent)}
+.ttgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.tcol{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px;min-height:110px}
+.tcol.today{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.tcol h4{margin:0 0 6px;font-family:"Songti TC","Noto Serif TC",serif;font-weight:600;color:var(--sage);font-size:15px}
+.tcol h4 small{color:var(--muted);font-weight:400;margin-left:4px;font-family:inherit}
+.slot{display:block;width:100%;white-space:normal;text-align:left;border:0;border-radius:10px;background:var(--soft);padding:6px 8px;margin:0 0 6px;font-size:.9rem;min-height:0;line-height:1.35}
+.slot small{display:block;color:var(--muted);font-size:.78rem}
+.slot.imp{background:color-mix(in srgb,var(--ec,#b0503a) 16%,#fff);color:color-mix(in srgb,var(--ec,#b0503a) 85%,#000);font-weight:600}
+.slot.cc{background:var(--ec);color:#fff}.slot.cc small{color:inherit;opacity:.85}
+.slot.rt{background:transparent;color:var(--muted);font-size:.84rem;padding:2px 8px}
+.slot.evt{background:transparent;border:1px dashed var(--ec,#4F6548);color:color-mix(in srgb,var(--ec,#4F6548) 85%,#000)}
+.tempty{color:#b3ab9f;font-size:.85rem}
+.err{min-height:1.3em;color:#A2412F;font-size:.85rem;margin:0}
+@media (max-width:860px){.ttgrid{grid-template-columns:minmax(0,1fr)}.tcol{min-height:0}}
+@media print{.back,header .seg,.topbar,.ttbar,.tools,.panel h2,#vCal,.toast{display:none!important}.tt{min-width:0}.ttpanel{border:0;box-shadow:none}}
 @media (max-width:600px){
   .day{min-height:64px;padding:2px 1px 4px}
   .num{width:22px;height:22px;font-size:.78rem}
@@ -86,7 +125,8 @@ label.f input:focus,label.f textarea:focus{outline:var(--focus);outline-offset:1
   header{gap:8px}
   .nav{width:100%;flex-wrap:wrap}
   .nav b{flex:1;min-width:0;font-size:1rem}
-  #add{flex-basis:100%}
+  #add,#tAdd{flex-basis:100%}
+  .topbar{width:100%}.topbar .seg{width:100%}.topbar .seg button{flex:1}
 }
 @media (min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -96,7 +136,15 @@ label.f input:focus,label.f textarea:focus{outline:var(--focus);outline-offset:1
 <div class="page">
   <a class="back" href="../">‹ 網頁總覽</a>
   <header>
-    <h1>行事曆</h1>
+    <h1>行事曆＆週課表</h1>
+    <div class="seg" role="group" aria-label="切換">
+      <button id="tabCal" aria-pressed="true">行事曆</button>
+      <button id="tabTt" aria-pressed="false">週課表</button>
+    </div>
+  </header>
+
+  <section id="vCal">
+  <div class="topbar">
     <div class="nav">
       <button id="prev" aria-label="上個月">‹</button>
       <b id="mtitle"></b>
@@ -104,7 +152,7 @@ label.f input:focus,label.f textarea:focus{outline:var(--focus);outline-offset:1
       <button id="today">今天</button>
       <button id="add" class="pri">＋ 新增</button>
     </div>
-  </header>
+  </div>
 
   <div class="cal">
     <div class="dow"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
@@ -115,6 +163,36 @@ label.f input:focus,label.f textarea:focus{outline:var(--focus);outline-offset:1
     <section class="panel"><h2 id="dayTitle"></h2><div id="dayList"></div></section>
     <section class="panel"><h2>接下來 60 天</h2><div id="upList"></div></section>
   </div>
+  </section>
+
+  <section id="vTt" hidden>
+    <div class="topbar">
+      <div class="seg" role="group" aria-label="年級">
+        <button id="g1" aria-pressed="true">一年級</button>
+        <button id="g2" aria-pressed="false">二年級</button>
+      </div>
+      <div class="nav">
+        <button id="tPrev" aria-label="上一週">‹</button>
+        <b id="tLabel"></b>
+        <button id="tNext" aria-label="下一週">›</button>
+        <button id="tToday">本週</button>
+        <button id="tAdd" class="pri">＋ 新增課程</button>
+      </div>
+    </div>
+    <div class="ttbar">
+      <p id="ttNote" class="ttnote"></p>
+      <div class="ttopts">
+        <label class="chk" id="ttHideL"><input type="checkbox" id="ttHide"> 隱藏例行作息</label>
+        <div class="seg sm" role="group" aria-label="課表樣式">
+          <button id="vTable" aria-pressed="true">課程表</button>
+          <button id="vList" aria-pressed="false">清單</button>
+        </div>
+      </div>
+    </div>
+    <div id="ttTableBox" class="panel ttpanel"><div class="tttitle" id="ttTTitle"></div><div class="scroll"><div class="tt" id="ttTable"></div></div></div>
+    <div class="ttgrid" id="ttGrid"></div>
+    <div class="tools"><button id="ttClear">清除這週課表</button></div>
+  </section>
 
   <section class="panel" style="margin-top:14px">
     <h2>備份與還原</h2>
@@ -123,7 +201,7 @@ label.f input:focus,label.f textarea:focus{outline:var(--focus);outline-offset:1
       <button id="rs">還原或匯入…</button>
       <input id="file" type="file" accept=".json,application/json" hidden>
     </div>
-    <p class="note">你新增或修改的行程只存在這支手機（這個瀏覽器）裏。換手機前先「下載備份」，到新手機「還原」。也可以匯入學員進程的備份檔，把裏面的行事曆帶進來。</p>
+    <p class="note">你新增或修改的行程和課表只存在這支手機（這個瀏覽器）裏。換手機前先「下載備份」，到新手機「還原」。也可以匯入學員進程的備份檔，把裏面的行事曆和週課表帶進來。</p>
   </section>
 </div>
 
@@ -151,10 +229,39 @@ label.f input:focus,label.f textarea:focus{outline:var(--focus);outline-offset:1
   </form>
 </dialog>
 
+<dialog id="dlgTt">
+  <form id="formTt">
+    <h2 id="ttH">新增課程</h2>
+    <label class="f">課程／活動<input id="sT" required maxlength="60"></label>
+    <div class="row2">
+      <label class="f">星期<select id="sDow">
+        <option value="1">星期一</option><option value="2">星期二</option><option value="3">星期三</option><option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option><option value="7">主日</option>
+      </select></label>
+      <label class="f">地點／老師<input id="sP" maxlength="60"></label>
+    </div>
+    <div class="row2">
+      <label class="f">開始<input id="sS" type="time"></label>
+      <label class="f">結束<input id="sE" type="time"></label>
+    </div>
+    <label class="chk"><input id="sI" type="checkbox"> 重要（標色）</label>
+    <label class="chk"><input id="sR" type="checkbox"> 例行作息（可以隱藏）</label>
+    <div class="cpick" id="tpick" role="radiogroup" aria-label="顏色"></div>
+    <p class="note" id="sNote"></p>
+    <p id="sMsg" class="err" role="alert"></p>
+    <div class="dbtns">
+      <button type="button" class="del" id="sDel">刪除</button>
+      <button type="button" id="sCancel">取消</button>
+      <button type="submit" class="pri">儲存</button>
+    </div>
+  </form>
+</dialog>
+
 <script>
 {
 const COLS={'':['預設','#4F6548'],red:['磚紅','#b0503a'],orange:['橘','#c4722b'],gold:['金','#a3812a'],green:['綠','#5b8a4c'],teal:['青','#3a8783'],blue:['藍','#4a6fa5'],purple:['紫','#7c5a9b'],pink:['粉','#b65a7c'],gray:['灰','#7a7068']};
 const LK='leann-calendar-v1';
+// 週課表：FTTT 網頁公布的課表同步到這裏，畢業（28S 結訓）後停止
+const SYNC_FROM='../fttt/calendar/timetables.json', SYNC_UNTIL='2028-06-30';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -165,10 +272,12 @@ const md=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()+'（'+'日
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const ec=e=>(COLS[e.col]||COLS[''])[1];
 
-let seed=[], own={}, hide=[];
-let st={m:today().slice(0,7), sel:today(), edit:null};
-try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o){own=o.own||{};hide=o.hide||[]}}catch(e){}
-const save=()=>{try{localStorage.setItem(LK,JSON.stringify({own,hide}))}catch(e){toast('這個瀏覽器無法儲存，請改用 Safari 或 Chrome。')}};
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return ymd(x)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+let seed=[], own={}, hide=[], seedTt={}, tt={};
+let st={view:'cal',m:today().slice(0,7), sel:today(), edit:null, tw:monday(new Date()), g:1, ttView:innerWidth<700?'list':'table', hideRt:false, ttEdit:null};
+try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o){own=o.own||{};hide=o.hide||[];tt=o.tt||{};if(o.ui){st.view=o.ui.view==='tt'?'tt':'cal';st.g=o.ui.g===2?2:1;if(o.ui.ttView)st.ttView=o.ui.ttView;st.hideRt=!!o.ui.hideRt}}}catch(e){}
+const save=()=>{try{localStorage.setItem(LK,JSON.stringify({own,hide,tt,ui:{view:st.view,g:st.g,ttView:st.ttView,hideRt:st.hideRt}}))}catch(e){toast('這個瀏覽器無法儲存，請改用 Safari 或 Chrome。')}};
 
 const clean=e=>({id:String(e.id||uid()),title:String(e.title||'').slice(0,60),date:String(e.date||''),end:e.end&&e.end>e.date?String(e.end):'',
   time:String(e.time||''),place:String(e.place||''),note:String(e.note||''),imp:!!e.imp,col:COLS[e.col]?e.col:''});
@@ -181,6 +290,9 @@ function all(){
 const on=(e,d)=>e.date<=d&&(e.end||e.date)>=d;
 
 function render(){
+  $('vCal').hidden=st.view!=='cal';$('vTt').hidden=st.view!=='tt';
+  $('tabCal').setAttribute('aria-pressed',st.view==='cal');$('tabTt').setAttribute('aria-pressed',st.view==='tt');
+  if(st.view==='tt'){rTt();return}
   const evs=all();
   const [y,mo]=st.m.split('-').map(Number);
   $('mtitle').textContent=y+' 年 '+mo+' 月';
@@ -248,14 +360,133 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#addDay'))openForm(null,st.sel);
   const r=e.target.closest('.ev');if(r){const x=all().find(v=>v.id===r.dataset.id);if(x)openForm(x)}
 });
-document.addEventListener('keydown',e=>{if($('dlg').open||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')shift(-1);if(e.key==='ArrowRight')shift(1)});
+document.addEventListener('keydown',e=>{if($('dlg').open||$('dlgTt').open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;const f=st.view==='tt'?tshift:shift;if(e.key==='ArrowLeft')f(-1);if(e.key==='ArrowRight')f(1)});
+
+/* ---------- 週課表 ---------- */
+const GR={1:'一年級',2:'二年級'};
+const DOW='日一二三四五六';
+const ttId=(w,g)=>g===2?w+'_y2':w;
+const grOf=k=>k.endsWith('_y2')?2:1;
+const wkOf=k=>k.slice(0,10);
+const cleanSlot=x=>({dow:Math.min(7,Math.max(1,+x.dow||1)),start:/^\d\d:\d\d$/.test(x.start||'')?x.start:'',end:/^\d\d:\d\d$/.test(x.end||'')?x.end:'',
+  title:String(x.title||'').slice(0,60),place:String(x.place||'').slice(0,60),imp:!!x.imp,routine:!!x.routine,col:COLS[x.col]&&x.col?x.col:''});
+const ttAll=()=>({...seedTt,...tt});
+function ttFor(w,g){
+  const a=ttAll();
+  const ks=Object.keys(a).filter(k=>/^\d{4}-\d\d-\d\d(_y2)?$/.test(k)&&grOf(k)===g&&wkOf(k)<=w&&a[k]&&Array.isArray(a[k].slots)).sort();
+  const k=ks[ks.length-1];
+  return k?{key:wkOf(k),id:k,slots:a[k].slots,title:a[k].title||''}:null;
+}
+const ccS=x=>x&&COLS[x.col]&&x.col?' cc':'';
+const csS=x=>x&&COLS[x.col]&&x.col?` style="--ec:${COLS[x.col][1]}"`:'';
+function rTt(){
+  const g=st.g,w=st.tw;
+  $('g1').setAttribute('aria-pressed',g===1);$('g2').setAttribute('aria-pressed',g===2);
+  const a=parse(w),b=parse(addDays(w,6));
+  $('tLabel').textContent=(a.getMonth()+1)+'/'+a.getDate()+' – '+(b.getMonth()+1)+'/'+b.getDate();
+  const cur=ttFor(w,g),slots=cur?cur.slots:[];
+  $('ttNote').textContent=!cur||!slots.length?GR[g]+'這週還沒有課表，按「新增課程」開始。':(cur.key===w?GR[g]+'・這週的課表':GR[g]+'・沿用 '+md(cur.key)+' 那週的課表；改動會存成這週自己的課表');
+  $('ttClear').hidden=!(tt[ttId(w,g)]&&Array.isArray(tt[ttId(w,g)].slots));
+  $('ttHide').checked=st.hideRt;
+  const tv=st.ttView;
+  $('vTable').setAttribute('aria-pressed',tv==='table');$('vList').setAttribute('aria-pressed',tv==='list');
+  $('ttHideL').hidden=tv==='table';
+  $('ttTableBox').hidden=tv!=='table'||!slots.length;
+  $('ttGrid').hidden=tv==='table'&&!!slots.length;
+  $('ttTTitle').textContent=GR[g]+'週課表　'+(a.getMonth()+1)+'/'+a.getDate()+'～'+(b.getMonth()+1)+'/'+b.getDate();
+  if(tv==='table'&&slots.length)$('ttTable').innerHTML=ttTableHtml(slots,w);
+  const t=today(),evs=all();
+  $('ttGrid').innerHTML=[1,2,3,4,5,6,7].map(dw=>{
+    const d=addDays(w,dw-1);
+    const ss=slots.map((x,i)=>({...x,i})).filter(x=>+x.dow===dw&&!(st.hideRt&&x.routine)).sort((x,y)=>(x.start||'99').localeCompare(y.start||'99'));
+    const es=evs.filter(e=>e.date===d||(dw===1&&e.date<d&&on(e,d)));
+    const body=ss.map(x=>`<button type="button" class="slot ${x.imp?'imp':x.routine?'rt':''}${ccS(x)}"${csS(x)} data-slot="${x.i}">${esc(x.title)}<small>${esc([x.start&&(x.start+(x.end?'–'+x.end:'')),x.place].filter(Boolean).join('・'))}</small></button>`).join('')+
+      es.map(e=>`<button type="button" class="slot evt" style="--ec:${ec(e)}" data-ev="${esc(e.id)}">${esc(e.title)}<small>行事曆</small></button>`).join('');
+    return `<div class="tcol ${d===t?'today':''}"><h4>${dw===7?'主日':'週'+DOW[dw%7]}<small>${parse(d).getMonth()+1}/${parse(d).getDate()}</small></h4>${body||'<span class="tempty">—</span>'}</div>`;
+  }).join('');
+}
+function ttTableHtml(slots,wk){
+  const mi=h=>/^\d{2}:\d{2}$/.test(h||'')?+h.slice(0,2)*60+ +h.slice(3):null,hh=m=>pad(Math.floor(m/60))+pad(m%60);
+  let it=slots.map((x,i)=>({...x,i,s:mi(x.start),e:mi(x.end)})).filter(x=>x.s!=null);
+  let b=[...new Set(it.flatMap(x=>x.e!=null&&x.e>x.s?[x.s,x.e]:[x.s]))].sort((p,q)=>p-q);
+  it.forEach(x=>{if(x.e==null||x.e<=x.s){x.e=b.find(v=>v>x.s)??x.s+30}});
+  b=[...new Set(it.flatMap(x=>[x.s,x.e]))].sort((p,q)=>p-q);
+  const cl={};
+  for(let d=1;d<=7;d++){const xs=it.filter(x=>+x.dow===d).sort((p,q)=>p.s-q.s||q.e-p.e);const out=[];for(const x of xs){const l=out[out.length-1];if(l&&x.s<l.e){l.e=Math.max(l.e,x.e);l.items.push(x)}else out.push({d,s:x.s,e:x.e,items:[x]})}cl[d]=out}
+  const segs=[];for(let k=0;k<b.length-1;k++){const s0=b[k],e0=b[k+1];if(Object.values(cl).some(cs=>cs.some(c=>c.s<e0&&c.e>s0)))segs.push([s0,e0])}
+  const rowOf=(s0,e0)=>{let a=-1,z=-1;segs.forEach((g,k)=>{if(g[0]>=s0&&g[1]<=e0){if(a<0)a=k;z=k}});return a<0?null:[a+2,z+3]};
+  const key=c=>c.s+'|'+c.e+'|'+c.items.map(x=>x.title+'/'+x.place+'/'+x.start+'/'+x.end).join(';');
+  let h='<div class="corner"><span>星期</span><span style="text-align:center">內容</span><span>時間</span></div>';
+  for(let d=1;d<=7;d++){const ds=addDays(wk,d-1),dt=parse(ds);h+=`<div class="h ${ds===today()?'today':''}" style="grid-column:${d+1};grid-row:1">${dt.getMonth()+1}月${dt.getDate()}日<small>${d===7?'主日':'週'+DOW[d%7]}</small></div>`}
+  segs.forEach((g,k)=>{h+=`<div class="tm" style="grid-column:1;grid-row:${k+2}">${hh(g[0])}~${hh(g[1])}</div>`});
+  const used={};
+  for(let d=1;d<=7;d++)for(const c of cl[d]){
+    if(c.done)continue;const r=rowOf(c.s,c.e);if(!r)continue;let span=1;const k0=key(c);
+    for(let d2=d+1;d2<=7;d2++){const m=cl[d2].find(x=>!x.done&&key(x)===k0);if(m){m.done=true;span++}else break}
+    for(let dd=d;dd<d+span;dd++)for(let rr=r[0];rr<r[1];rr++)used[dd+'_'+rr]=1;
+    const multi=c.items.length>1,imp=c.items.some(x=>x.imp),cx=c.items.find(x=>COLS[x.col]&&x.col);
+    h+=`<div class="c ${imp?'imp':''}${cx?' cc':''}" style="${cx?'--ec:'+COLS[cx.col][1]+';':''}grid-column:${d+1}/span ${span};grid-row:${r[0]}/${r[1]}">`+
+      c.items.map(x=>`<span data-slot="${x.i}" role="button" tabindex="0">${esc(x.title)}${(multi||x.s!==c.s||x.e!==c.e)&&x.start?`<small>${esc(x.start.replace(':',''))}${x.end?'~'+esc(x.end.replace(':','')):''}</small>`:''}${x.place?`<small>${esc(x.place)}</small>`:''}</span>`).join('')+`</div>`;
+  }
+  for(let d=1;d<=7;d++)segs.forEach((g,k)=>{if(!used[d+'_'+(k+2)])h+=`<div style="grid-column:${d+1};grid-row:${k+2}"></div>`});
+  return h;
+}
+function saveTt(slots){const w=st.tw,g=st.g,inh=ttFor(w,g)||{};tt[ttId(w,g)]={id:ttId(w,g),title:inh.title||'',slots:slots.map(cleanSlot)};save();render()}
+const tp=$('tpick');
+tp.innerHTML=Object.entries(COLS).map(([k,[n,c]])=>`<label title="${n}"><input type="radio" name="tcol" value="${k}" aria-label="${n}"><span style="--c:${c}"></span></label>`).join('');
+function openTt(i){
+  const cur=ttFor(st.tw,st.g),x=i!=null&&cur?cur.slots[i]:{dow:1};
+  st.ttEdit=i;
+  $('ttH').textContent=(i!=null?'修改課程':'新增課程')+'（'+GR[st.g]+'）';
+  $('sT').value=x.title||'';$('sDow').value=String(x.dow||1);$('sS').value=x.start||'';$('sE').value=x.end||'';$('sP').value=x.place||'';
+  $('sI').checked=!!x.imp;$('sR').checked=!!x.routine;
+  (tp.querySelector(`input[value="${x.col||''}"]`)||tp.querySelector('input')).checked=true;
+  $('sNote').textContent=cur&&cur.key!==st.tw?'這週目前沿用 '+md(cur.key)+' 那週的課表，儲存後會變成這週自己的課表。':'';
+  $('sDel').hidden=i==null;$('sMsg').textContent='';
+  $('dlgTt').showModal();$('sT').focus();
+}
+$('formTt').addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const x=cleanSlot({dow:$('sDow').value,start:$('sS').value,end:$('sE').value,title:$('sT').value.trim(),place:$('sP').value.trim(),imp:$('sI').checked,routine:$('sR').checked,col:(tp.querySelector('input:checked')||{}).value||''});
+  if(!x.title){$('sMsg').textContent='請填課程名稱。';return}
+  if(x.start&&x.end&&x.end<=x.start){$('sMsg').textContent='結束時間要晚於開始時間。';return}
+  const cur=ttFor(st.tw,st.g),slots=cur?cur.slots.map(y=>({...y})):[];
+  if(st.ttEdit!=null)slots[st.ttEdit]=x;else slots.push(x);
+  saveTt(slots);$('dlgTt').close();toast('已儲存');
+});
+$('sDel').addEventListener('click',()=>{
+  if($('sDel').dataset.sure!=='1'){$('sDel').dataset.sure='1';$('sDel').textContent='再按一次確定刪除';return}
+  const cur=ttFor(st.tw,st.g);if(!cur)return;saveTt(cur.slots.filter((_,i)=>i!==st.ttEdit));$('dlgTt').close();toast('已刪除課程');
+});
+$('dlgTt').addEventListener('close',()=>{$('sDel').dataset.sure='';$('sDel').textContent='刪除'});
+$('sCancel').addEventListener('click',()=>$('dlgTt').close());
+$('ttClear').addEventListener('click',()=>{
+  const b=$('ttClear');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='再按一次確定清除';setTimeout(()=>{b.dataset.sure='';b.textContent='清除這週課表'},4000);return}
+  delete tt[ttId(st.tw,st.g)];b.dataset.sure='';b.textContent='清除這週課表';save();render();toast('已清除這週課表');
+});
+const tshift=n=>{st.tw=addDays(st.tw,7*n);render()};
+$('tPrev').addEventListener('click',()=>tshift(-1));
+$('tNext').addEventListener('click',()=>tshift(1));
+$('tToday').addEventListener('click',()=>{st.tw=monday(new Date());render()});
+$('tAdd').addEventListener('click',()=>openTt(null));
+$('g1').addEventListener('click',()=>{st.g=1;save();render()});
+$('g2').addEventListener('click',()=>{st.g=2;save();render()});
+$('vTable').addEventListener('click',()=>{st.ttView='table';save();render()});
+$('vList').addEventListener('click',()=>{st.ttView='list';save();render()});
+$('ttHide').addEventListener('change',e=>{st.hideRt=e.target.checked;save();render()});
+$('tabCal').addEventListener('click',()=>{st.view='cal';save();render()});
+$('tabTt').addEventListener('click',()=>{st.view='tt';save();render()});
+const slotClick=e=>{const sl=e.target.closest('[data-slot]');if(sl){openTt(+sl.dataset.slot);return}const ev=e.target.closest('[data-ev]');if(ev){const x=all().find(v=>v.id===ev.dataset.ev);if(x)openForm(x)}};
+$('ttGrid').addEventListener('click',slotClick);
+$('ttTable').addEventListener('click',slotClick);
+$('ttTable').addEventListener('keydown',e=>{if(e.key==='Enter')slotClick(e)});
 
 function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
 
 $('bk').addEventListener('click',()=>{
-  const o={app:'leann-calendar',v:1,events:all()};
+  const o={app:'leann-calendar',v:1,events:all(),tt:ttAll()};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
-  a.download='行事曆備份_'+today()+'.json';document.body.append(a);a.click();a.remove();toast('已下載備份');
+  a.download='行事曆週課表備份_'+today()+'.json';document.body.append(a);a.click();a.remove();toast('已下載備份');
 });
 $('rs').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',async()=>{
@@ -263,15 +494,23 @@ $('file').addEventListener('change',async()=>{
   try{
     const o=JSON.parse(await f.text());
     const list=Array.isArray(o)?o:Array.isArray(o.events)?o.events:o.events&&typeof o.events==='object'?Object.entries(o.events).map(([id,v])=>({...v,id})):null;
-    if(!list)throw 0;
-    let n=0;list.map(clean).filter(valid).forEach(e=>{own[e.id]=e;hide=hide.filter(x=>x!==e.id);n++});
-    save();render();toast('已匯入 '+n+' 個行程');
-  }catch(e){toast('這個檔案讀不出行程，請選行事曆或學員進程的備份檔。')}
+    let n=0,m=0;
+    if(list)list.map(clean).filter(valid).forEach(e=>{own[e.id]=e;hide=hide.filter(x=>x!==e.id);n++});
+    if(o&&o.tt&&typeof o.tt==='object')for(const[k,v]of Object.entries(o.tt)){if(/^\d{4}-\d\d-\d\d(_y2)?$/.test(k)&&v&&Array.isArray(v.slots)){tt[k]={id:k,title:String(v.title||''),slots:v.slots.map(cleanSlot).filter(x=>x.title)};m++}}
+    if(!n&&!m)throw 0;
+    save();render();toast('已匯入 '+n+' 個行程'+(m?'、'+m+' 週課表':''));
+  }catch(e){toast('這個檔案讀不出行程或課表，請選行事曆或學員進程的備份檔。')}
   $('file').value='';
 });
 
 render();
 fetch('events.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{seed=(Array.isArray(a)?a:[]).map(clean).filter(valid);render()}).catch(()=>{});
+const loadTt=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+Promise.all([loadTt('timetables.json'),SYNC_FROM&&today()<=SYNC_UNTIL?loadTt(SYNC_FROM):{}]).then(([mine,shared])=>{
+  const o={};
+  for(const src of [mine,shared])if(src&&typeof src==='object')for(const[k,v]of Object.entries(src))if(/^\d{4}-\d\d-\d\d(_y2)?$/.test(k)&&v&&Array.isArray(v.slots))o[k]={id:k,title:String(v.title||''),slots:v.slots.map(cleanSlot).filter(x=>x.title)};
+  seedTt=o;render();
+});
 }
 </script>
 </body>
