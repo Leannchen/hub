@@ -114,6 +114,12 @@ select{font:inherit;font-size:16px;color:var(--ink);padding:10px 12px;border:1px
 .tempty{color:#b3ab9f;font-size:.85rem}
 .err{min-height:1.3em;color:#A2412F;font-size:.85rem;margin:0}
 @media (max-width:860px){.ttgrid{grid-template-columns:minmax(0,1fr)}.tcol{min-height:0}}
+.termbar{margin:0 0 14px}
+.terms{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity}
+.terms button{flex:none;min-width:64px;min-height:40px;padding:6px 12px;border-radius:999px;font-weight:600;letter-spacing:.04em;scroll-snap-align:center}
+.terms button[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
+.terms button.now:not([aria-pressed=true]){border-color:var(--sage);color:var(--sage)}
+.trange{margin:2px 0 0;color:var(--muted);font-size:.88rem}
 @media print{.back,header .seg,.topbar,.ttbar,.tools,.panel h2,#vCal,.toast{display:none!important}.tt{min-width:0}.ttpanel{border:0;box-shadow:none}}
 @media (max-width:600px){
   .day{min-height:64px;padding:2px 1px 4px}
@@ -143,6 +149,11 @@ select{font:inherit;font-size:16px;color:var(--ink);padding:10px 12px;border:1px
     </div>
   </header>
 
+  <div class="termbar">
+    <div class="terms" id="terms" role="group" aria-label="期別"></div>
+    <p class="trange" id="trange"></p>
+  </div>
+
   <section id="vCal">
   <div class="topbar">
     <div class="nav">
@@ -163,6 +174,7 @@ select{font:inherit;font-size:16px;color:var(--ink);padding:10px 12px;border:1px
     <section class="panel"><h2 id="dayTitle"></h2><div id="dayList"></div></section>
     <section class="panel"><h2>接下來 60 天</h2><div id="upList"></div></section>
   </div>
+  <section class="panel" style="margin-top:14px"><h2 id="termTitle"></h2><div id="termList"></div></section>
   </section>
 
   <section id="vTt" hidden>
@@ -274,6 +286,15 @@ const ec=e=>(COLS[e.col]||COLS[''])[1];
 
 const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return ymd(x)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+/* 期別：從 26F 開始一直延續（S＝春季 1–6 月，F＝秋季 7–12 月）。已知的開訓／結訓日寫在 KNOWN */
+const FIRST_TERM='26F';
+const KNOWN={'26F':{s:'2026-07-27',e:'2026-12-12'},'27S':{s:'2027-01-24',e:'2027-06-20'}};
+const termOf=d=>{for(const[k,v]of Object.entries(KNOWN))if(d>=v.s&&d<=v.e)return k;const y=+d.slice(2,4),m=+d.slice(5,7);return y+(m<=6?'S':'F')};
+const termRange=t=>KNOWN[t]||{s:'20'+t.slice(0,2)+(t[2]==='S'?'-01-01':'-07-01'),e:'20'+t.slice(0,2)+(t[2]==='S'?'-06-30':'-12-31')};
+const termSpan=t=>{const y='20'+t.slice(0,2);return {s:t[2]==='S'?y+'-01-01':y+'-07-01',e:t[2]==='S'?y+'-06-30':y+'-12-31'}};
+const nextTerm=t=>t[2]==='S'?t.slice(0,2)+'F':pad(+t.slice(0,2)+1)+'S';
+const termList=()=>{const out=[],last=nextTerm(nextTerm(termOf(today())));let t=FIRST_TERM;while(out.length<60){out.push(t);if(t===last)break;t=nextTerm(t)}return out};
+const inTerm=(e,t)=>{const r=termSpan(t);return e.date<=r.e&&(e.end||e.date)>=r.s};
 let seed=[], own={}, hide=[], seedTt={}, tt={};
 let st={view:'cal',m:today().slice(0,7), sel:today(), edit:null, tw:monday(new Date()), g:1, ttView:innerWidth<700?'list':'table', hideRt:false, ttEdit:null};
 try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o){own=o.own||{};hide=o.hide||[];tt=o.tt||{};if(o.ui){st.view=o.ui.view==='tt'?'tt':'cal';st.g=o.ui.g===2?2:1;if(o.ui.ttView)st.ttView=o.ui.ttView;st.hideRt=!!o.ui.hideRt}}}catch(e){}
@@ -292,6 +313,7 @@ const on=(e,d)=>e.date<=d&&(e.end||e.date)>=d;
 function render(){
   $('vCal').hidden=st.view!=='cal';$('vTt').hidden=st.view!=='tt';
   $('tabCal').setAttribute('aria-pressed',st.view==='cal');$('tabTt').setAttribute('aria-pressed',st.view==='tt');
+  rTerms();
   if(st.view==='tt'){rTt();return}
   const evs=all();
   const [y,mo]=st.m.split('-').map(Number);
@@ -314,6 +336,16 @@ function render(){
   const lim=new Date(); lim.setDate(lim.getDate()+60); const L=ymd(lim);
   const up=evs.filter(e=>(e.end||e.date)>=t&&e.date<=L);
   $('upList').innerHTML=up.length?up.map(e=>row(e,true)).join(''):'<p class="empty">60 天內沒有行程。</p>';
+  const ct=curTerm(),tl=evs.filter(e=>inTerm(e,ct));
+  $('termTitle').textContent=ct+' 期的行程（'+tl.length+'）';
+  $('termList').innerHTML=tl.length?tl.map(e=>row(e)).join(''):'<p class="empty">這一期還沒有行程。</p>';
+}
+function curTerm(){return termOf(st.view==='tt'?addDays(st.tw,3):(st.sel.slice(0,7)===st.m?st.sel:st.m+'-15'))}
+function rTerms(){
+  const ct=curTerm(),now=termOf(today()),r=termRange(ct);
+  $('terms').innerHTML=termList().map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===ct}" class="${t===now?'now':''}">${t}</button>`).join('');
+  $('trange').textContent=ct+(KNOWN[ct]?'　'+md(r.s)+'～'+md(r.e):'　'+(ct[2]==='S'?'春季班':'秋季班'))+(ct===now?'・本期':'');
+  const b=$('terms').querySelector('[aria-pressed=true]');if(b)b.scrollIntoView({block:'nearest',inline:'center'});
 }
 function row(e,showLeft){
   const span=e.end?md(e.date)+'～'+md(e.end):md(e.date);
@@ -373,7 +405,7 @@ const cleanSlot=x=>({dow:Math.min(7,Math.max(1,+x.dow||1)),start:/^\d\d:\d\d$/.t
 const ttAll=()=>({...seedTt,...tt});
 function ttFor(w,g){
   const a=ttAll();
-  const ks=Object.keys(a).filter(k=>/^\d{4}-\d\d-\d\d(_y2)?$/.test(k)&&grOf(k)===g&&wkOf(k)<=w&&a[k]&&Array.isArray(a[k].slots)).sort();
+  const ks=Object.keys(a).filter(k=>/^\d{4}-\d\d-\d\d(_y2)?$/.test(k)&&grOf(k)===g&&wkOf(k)<=w&&termOf(addDays(wkOf(k),3))===termOf(addDays(w,3))&&a[k]&&Array.isArray(a[k].slots)).sort();
   const k=ks[ks.length-1];
   return k?{key:wkOf(k),id:k,slots:a[k].slots,title:a[k].title||''}:null;
 }
@@ -385,7 +417,7 @@ function rTt(){
   const a=parse(w),b=parse(addDays(w,6));
   $('tLabel').textContent=(a.getMonth()+1)+'/'+a.getDate()+' – '+(b.getMonth()+1)+'/'+b.getDate();
   const cur=ttFor(w,g),slots=cur?cur.slots:[];
-  $('ttNote').textContent=!cur||!slots.length?GR[g]+'這週還沒有課表，按「新增課程」開始。':(cur.key===w?GR[g]+'・這週的課表':GR[g]+'・沿用 '+md(cur.key)+' 那週的課表；改動會存成這週自己的課表');
+  $('ttNote').textContent=termOf(addDays(w,3))+'・'+(!cur||!slots.length?GR[g]+'這週還沒有課表，按「新增課程」開始。':(cur.key===w?GR[g]+'・這週的課表':GR[g]+'・沿用 '+md(cur.key)+' 那週的課表；改動會存成這週自己的課表'));
   $('ttClear').hidden=!(tt[ttId(w,g)]&&Array.isArray(tt[ttId(w,g)].slots));
   $('ttHide').checked=st.hideRt;
   const tv=st.ttView;
@@ -393,7 +425,7 @@ function rTt(){
   $('ttHideL').hidden=tv==='table';
   $('ttTableBox').hidden=tv!=='table'||!slots.length;
   $('ttGrid').hidden=tv==='table'&&!!slots.length;
-  $('ttTTitle').textContent=GR[g]+'週課表　'+(a.getMonth()+1)+'/'+a.getDate()+'～'+(b.getMonth()+1)+'/'+b.getDate();
+  $('ttTTitle').textContent=termOf(addDays(w,3))+'　'+GR[g]+'週課表　'+(a.getMonth()+1)+'/'+a.getDate()+'～'+(b.getMonth()+1)+'/'+b.getDate();
   if(tv==='table'&&slots.length)$('ttTable').innerHTML=ttTableHtml(slots,w);
   const t=today(),evs=all();
   $('ttGrid').innerHTML=[1,2,3,4,5,6,7].map(dw=>{
@@ -474,6 +506,11 @@ $('g2').addEventListener('click',()=>{st.g=2;save();render()});
 $('vTable').addEventListener('click',()=>{st.ttView='table';save();render()});
 $('vList').addEventListener('click',()=>{st.ttView='list';save();render()});
 $('ttHide').addEventListener('change',e=>{st.hideRt=e.target.checked;save();render()});
+$('terms').addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t,r=termRange(t),td=today();
+  const d=td>=r.s&&td<=r.e?td:r.s;
+  st.m=d.slice(0,7);st.sel=d;st.tw=monday(parse(d));render();
+});
 $('tabCal').addEventListener('click',()=>{st.view='cal';save();render()});
 $('tabTt').addEventListener('click',()=>{st.view='tt';save();render()});
 const slotClick=e=>{const sl=e.target.closest('[data-slot]');if(sl){openTt(+sl.dataset.slot);return}const ev=e.target.closest('[data-ev]');if(ev){const x=all().find(v=>v.id===ev.dataset.ev);if(x)openForm(x)}};
